@@ -1652,6 +1652,15 @@ int handle_avps (struct buffer *buf, struct tunnel *t, struct call *c)
     while (len > 0)
     {
         hidlen = 0;
+        if (len < (int) sizeof (struct avp_hdr))
+        {
+            l2tp_log (LOG_WARNING,
+                 "%s: %d trailing bytes are too short for an AVP header\n",
+                 __FUNCTION__, len);
+            set_error (c, ERROR_LENGTH, "Invalid AVP length");
+            c->needclose = -1;
+            return -EINVAL;
+        }
         /* Go ahead and byte-swap the header */
         swaps (avp, sizeof (struct avp_hdr));
         if (avp->attr > AVP_MAX)
